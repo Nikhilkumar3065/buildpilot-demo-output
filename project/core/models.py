@@ -29,3 +29,19 @@ class Project(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ScopeItem(models.Model):
+    SCOPE_TYPE_CHOICES = [
+        ('included', 'Included'),
+        ('excluded', 'Excluded'),
+    ]
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='scope_items')
+    scope_type = models.CharField(max_length=50, choices=SCOPE_TYPE_CHOICES, default='included')
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.get_scope_type_display()}: {self.description[:50]}"
