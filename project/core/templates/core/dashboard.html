@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h2>Management Dashboard</h2>
+<p>Welcome, {{ user.username }}!</p>
+<p>This is a protected management view. You must be logged in to access it.</p>
+<a href="{% url 'logout' %}">Logout</a>
+{% endblock %}
