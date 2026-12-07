@@ -48,3 +48,24 @@ class Request(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ChangeOrder(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='change_orders')
+    request = models.ForeignKey(Request, on_delete=models.SET_NULL, null=True, blank=True, related_name='change_orders')
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    estimated_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='draft')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.title
