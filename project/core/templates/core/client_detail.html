@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ client.name }}</title>
+</head>
+<body>
+    <h1>{{ client.name }}</h1>
+    <p><strong>Email:</strong> {{ client.email|default:"N/A" }}</p>
+    <p><strong>Contact Phone:</strong> {{ client.contact_phone|default:"N/A" }}</p>
+    <p><strong>Created At:</strong> {{ client.created_at }}</p>
+    <p><strong>Updated At:</strong> {{ client.updated_at }}</p>
+
+    <h2>Projects</h2>
+    {% if client.projects.all %}
+        <ul>
+        {% for project in client.projects.all %}
+            <li>{{ project.name }} (Status: {{ project.get_status_display }})</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No projects for this client.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'core:client_update' client.pk %}">Edit Client</a> |
+        <a href="{% url 'core:client_list' %}">Back to Clients</a>
+    </p>
+</body>
+</html>

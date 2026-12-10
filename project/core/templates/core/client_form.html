@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if form.instance.pk %}Edit Client{% else %}New Client{% endif %}</title>
+</head>
+<body>
+    <h1>{% if form.instance.pk %}Edit Client: {{ form.instance.name }}{% else %}Create New Client{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+    </form>
+    <p><a href="{% url 'core:client_list' %}">Back to Clients</a></p>
+</body>
+</html>

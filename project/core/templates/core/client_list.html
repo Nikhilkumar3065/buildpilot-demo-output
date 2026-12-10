@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clients</title>
+</head>
+<body>
+    <h1>Client List</h1>
+    <p><a href="{% url 'core:client_create' %}">Add New Client</a></p>
+    {% if clients %}
+        <ul>
+        {% for client in clients %}
+            <li>
+                <a href="{% url 'core:client_detail' client.pk %}">{{ client.name }}</a>
+                (Email: {{ client.email|default:"N/A" }}, Phone: {{ client.contact_phone|default:"N/A" }})
+                - <a href="{% url 'core:client_update' client.pk %}">Edit</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No clients found.</p>
+    {% endif %}
+</body>
+</html>
