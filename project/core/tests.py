@@ -9,12 +9,14 @@ class ClientModelTests(TestCase):
         client = Client.objects.create(
             name="Test Client",
             email="client@example.com",
+            contact_phone="+1-555-0199",
         )
 
         client.refresh_from_db()
 
         self.assertEqual(client.name, "Test Client")
         self.assertEqual(client.email, "client@example.com")
+        self.assertEqual(client.contact_phone, "+1-555-0199")
         self.assertIsNotNone(client.created_at)
         self.assertIsNotNone(client.updated_at)
 
