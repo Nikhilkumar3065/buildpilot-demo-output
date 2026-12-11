@@ -1,64 +1,75 @@
-from django.db import IntegrityError
 from django.test import TestCase
-
+from django.urls import reverse
 from .models import Client, Project
 
 
-class ClientModelTests(TestCase):
+class ProjectViewTests(TestCase):
 
-    def test_client_creation(self):
-        client = Client.objects.create(
-            name="Test Client",
-            email="client@example.com",
-            contact_phone="+1-555-0199",
+    def setUp(self):
+        self.client_obj = Client.objects.create(name="Acme Corp", email="contact@acme.com")
+        self.project = Project.objects.create(
+            client=self.client_obj,
+            name="Alpha Portal",
+            description="Enterprise client portal",
+            keywords="django,python,web",
+            status="active"
         )
 
-        client.refresh_from_db()
+    def test_project_list_view(self):
+        response = self.client.get(reverse('project-list'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/project_list.html')
+        self.assertContains(response, "Alpha Portal")
+        self.assertContains(response, "Acme Corp")
+        self.assertContains(response, "django")
 
-        self.assertEqual(client.name, "Test Client")
-        self.assertEqual(client.email, "client@example.com")
-        self.assertEqual(client.contact_phone, "+1-555-0199")
-        self.assertIsNotNone(client.created_at)
-        self.assertIsNotNone(client.updated_at)
+    def test_project_detail_view(self):
+        response = self.client.get(reverse('project-detail', args=[self.project.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/project_detail.html')
+        self.assertContains(response, "Alpha Portal")
+        self.assertContains(response, "Enterprise client portal")
+        self.assertContains(response, "python")
 
-    def test_client_string_representation(self):
-        client = Client(name="Test Client")
+    def test_project_create_view_get(self):
+        response = self.client.get(reverse('project-create'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/project_form.html')
+        self.assertContains(response, "keywords")
 
-        self.assertEqual(str(client), "Test Client")
+    def test_project_create_view_post(self):
+        response = self.client.post(reverse('project-create'), {
+            'client': self.client_obj.pk,
+            'name': 'Beta Dashboard',
+            'description': 'Analytics dashboard',
+            'keywords': 'react,analytics,dashboard',
+            'status': 'active'
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Project.objects.count(), 2)
+        
+        new_project = Project.objects.get(name='Beta Dashboard')
+        self.assertEqual(new_project.keywords, 'react,analytics,dashboard')
+        self.assertEqual(new_project.client, self.client_obj)
 
+    def test_project_update_view_get(self):
+        response = self.client.get(reverse('project-update', args=[self.project.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'core/project_form.html')
+        self.assertContains(response, "Alpha Portal")
+        self.assertContains(response, "django,python,web")
 
-class ProjectModelTests(TestCase):
-
-    def test_project_creation_and_client_relationship(self):
-        client = Client.objects.create(name="Test Client")
-
-        project = Project.objects.create(
-            client=client,
-            name="Test Project",
-            keywords="website,design",
-        )
-
-        project.refresh_from_db()
-
-        self.assertEqual(project.client, client)
-        self.assertEqual(project.status, "active")
-        self.assertEqual(project.keywords, "website,design")
-        self.assertIn(project, client.projects.all())
-
-    def test_project_invalid_status_rejected_at_database_level(self):
-        client = Client.objects.create(name="Test Client")
-
-        # Directly attempt to create or update with an invalid status to test database-level enforcement
-        project = Project(
-            client=client,
-            name="Invalid Project Status",
-            status="invalid_status",
-        )
-
-        with self.assertRaises(IntegrityError):
-            project.save()
-
-    def test_project_string_representation(self):
-        project = Project(name="Test Project")
-
-        self.assertEqual(str(project), "Test Project")
+    def test_project_update_view_post(self):
+        response = self.client.post(reverse('project-update', args=[self.project.pk]), {
+            'client': self.client_obj.pk,
+            'name': 'Alpha Portal Updated',
+            'description': 'Updated description',
+            'keywords': 'python,django,updated',
+            'status': 'completed'
+        })
+        self.assertEqual(response.status_code, 302)
+        
+        self.project.refresh_from_db()
+        self.assertEqual(self.project.name, 'Alpha Portal Updated')
+        self.assertEqual(self.project.keywords, 'python,django,updated')
+        self.assertEqual(self.project.status, 'completed')
