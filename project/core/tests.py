@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.test import TestCase
 
 from .models import Client, Project
@@ -43,6 +44,19 @@ class ProjectModelTests(TestCase):
         self.assertEqual(project.status, "active")
         self.assertEqual(project.keywords, "website,design")
         self.assertIn(project, client.projects.all())
+
+    def test_project_invalid_status_rejected_at_database_level(self):
+        client = Client.objects.create(name="Test Client")
+
+        # Directly attempt to create or update with an invalid status to test database-level enforcement
+        project = Project(
+            client=client,
+            name="Invalid Project Status",
+            status="invalid_status",
+        )
+
+        with self.assertRaises(IntegrityError):
+            project.save()
 
     def test_project_string_representation(self):
         project = Project(name="Test Project")
