@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% title = "Create Project" %}
+
+{% block title %}{% if form.instance.pk %}Edit {{ form.instance.name }}{% else %}New Project{% endif %} - BuildPilot{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h3 mb-4">{% if form.instance.pk %}Edit Project: {{ form.instance.name }}{% else %}Create New Project{% endif %}</h1>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% if form.instance.pk %}{% url 'project-detail' form.instance.pk %}{% else %}{% url 'project-list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">{% if form.instance.pk %}Save Changes{% else %}Create Project{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form-control classes to form widgets rendered in Django
+    document.addEventListener("DOMContentLoaded", function() {
+        const formFields = document.querySelectorAll("input, select, textarea");
+        formFields.forEach(field => {
+            if (field.type !== 'checkbox' && field.type !== 'radio') {
+                field.classList.add('form-control');
+            } else if (field.type === 'checkbox') {
+                field.classList.add('form-check-input');
+            }
+        });
+    });
+</script>
+{% endblock %}
