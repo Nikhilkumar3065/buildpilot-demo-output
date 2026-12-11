@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import CheckConstraint, Q
 
 
 class Client(models.Model):
@@ -27,6 +28,14 @@ class Project(models.Model):
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='active')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            CheckConstraint(
+                check=Q(status__in=['active', 'completed', 'on_hold', 'cancelled']),
+                name='project_status_valid'
+            )
+        ]
 
     def __str__(self):
         return self.name
