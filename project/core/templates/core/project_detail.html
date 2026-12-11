@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ project.name }} - BuildPilot{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'project-list' %}">Projects</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ project.name }}</li>
+            </ol>
+        </nav>
+        <h1 class="h2 mb-0">{{ project.name }}</h1>
+    </div>
+    <div class="col text-end">
+        <a href="{% url 'project-update' project.pk %}" class="btn btn-primary">Edit Project</a>
+        <a href="{% url 'project-list' %}" class="btn btn-outline-secondary ms-2">Back to List</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-muted mb-3">Project Details</h5>
+                <p class="card-text"><strong>Description:</strong></p>
+                <div class="p-3 bg-light rounded mb-3">
+                    {{ project.description|default:"No description provided."|linebreaks }}
+                </div>
+                
+                <p class="card-text mb-1"><strong>Keywords:</strong></p>
+                <div class="mb-3">
+                    {% if project.keywords %}
+                        {% for kw in project.keywords.split %}
+                            <span class="badge bg-secondary me-1">{{ kw }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="text-muted">None specified</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-muted mb-3">Metadata</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><strong>Client:</strong> <span class="text-dark">{{ project.client.name }}</span></li>
+                    <li class="mb-2">
+                        <strong>Status:</strong> 
+                        <span class="badge {% if project.status == 'active' %}bg-success{% elif project.status == 'completed' %}bg-primary{% elif project.status == 'on_hold' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+                    </li>
+                    <li class="mb-2"><strong>Created:</strong> {{ project.created_at|date:"Y-m-d H:i" }}</li>
+                    <li class="mb-0"><strong>Last Updated:</strong> {{ project.updated_at|date:"Y-m-d H:i" }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
